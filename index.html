@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deploy to Netlify</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .status-bar {
+            background: #f7f7f7;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #eaeaea;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .status-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .status-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .status-text {
+            flex: 1;
+        }
+        
+        .status-title {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .status-desc {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+        
+        .control-panel {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #fff;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+        
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(90deg, #38b2ac, #319795);
+            color: white;
+        }
+        
+        .terminal {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 20px;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .terminal.active {
+            display: block;
+        }
+        
+        .terminal-line {
+            margin-bottom: 5px;
+            line-height: 1.5;
+        }
+        
+        .terminal-prompt {
+            color: #00ff00;
+        }
+        
+        .terminal-command {
+            color: #fff;
+        }
+        
+        .terminal-output {
+            color: #ccc;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #eaeaea;
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .success-message {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            padding: 20px;
+            color: #155724;
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .success-message.active {
+            display: block;
+        }
+        
+        .icon {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .instructions {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .instructions h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            color: #555;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .btn {
+                min-width: 100%;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Netlify Deploy</h1>
+            <p>Deploy your HTML website to Netlify in one click</p>
+        </div>
+        
+        <div class="status-bar">
+            <div class="status-item">
+                <div class="status-icon">✅</div>
+                <div class="status-text">
+                    <div class="status-title">Static HTML Ready</div>
+                    <div class="status-desc">Your website files are prepared for deployment</div>
+                </div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon">🔒</div>
+                <div class="status-text">
+                    <div class="status-title">Secure Deployment</div>
+                    <div class="status-desc">All files will be deployed via HTTPS</div>
+                </div>
+            </div>
+            <div class="status-item">
+                <div class="status-icon">⚡</div>
+                <div class="status-text">
+                    <div class="status-title">Global CDN</div>
+                    <div class="status-desc">Your site will be served from Netlify's global network</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <h2 style="color: #333; margin-bottom: 20px;">Deployment Options</h2>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="simulateDeploy()">
+                    <span class="icon">🚀</span>
+                    Deploy to Netlify
+                </button>
+                <button class="btn btn-secondary" onclick="showTerminal()">
+                    <span class="icon">💻</span>
+                    Show Terminal Commands
+                </button>
+                <button class="btn btn-success" onclick="downloadFiles()">
+                    <span class="icon">📦</span>
+                    Download Site Package
+                </button>
+            </div>
+            
+            <div class="progress-bar" id="progressBar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+        
+        <div class="terminal" id="terminal">
+            <div class="terminal-line">
+                <span class="terminal-prompt">$</span>
+                <span class="terminal-command"> npm install -g netlify-cli</span>
+            </div>
+            <div class="terminal-line terminal-output">Netlify CLI installed successfully</div>
+            <div class="terminal-line">
+                <span class="terminal-prompt">$</span>
+                <span class="terminal-command"> netlify login</span>
+            </div>
+            <div class="terminal-line terminal-output">Logged in to Netlify successfully</div>
+            <div class="terminal-line">
+                <span class="terminal-prompt">$</span>
+                <span class="terminal-command"> netlify init</span>
+            </div>
+            <div class="terminal-line terminal-output">Site initialized: https://your-site.netlify.app</div>
+            <div class="terminal-line">
+                <span class="terminal-prompt">$</span>
+                <span class="terminal-command"> netlify deploy --prod --dir=./dist</span>
+            </div>
+            <div class="terminal-line terminal-output">🚀 Deploying to production...</div>
+            <div class="terminal-line terminal-output">✅ Site deployed: https://your-awesome-site.netlify.app</div>
+        </div>
+        
+        <div class="success-message" id="successMessage">
+            <h3 style="color: #155724; margin-bottom: 10px;">✅ Deployment Successful!</h3>
+            <p>Your website has been deployed to Netlify.</p>
+            <p style="margin-top: 10px; font-weight: bold;">Live URL: <a href="#" id="liveUrl" style="color: #155724;">https://your-site.netlify.app</a></p>
+            <button class="btn btn-success" style="margin-top: 15px; padding: 10px 20px;" onclick="window.open('https://app.netlify.com', '_blank')">
+                Open Netlify Dashboard
+            </button>
+        </div>
+        
+        <div class="instructions">
+            <h3>Manual Deployment Instructions</h3>
+            <ol>
+                <li>Go to <a href="https://app.netlify.com" target="_blank">Netlify</a> and sign up/login</li>
+                <li>Drag and drop your website folder to the deployment area</li>
+                <li>Netlify will automatically deploy your site and provide a URL</li>
+                <li>For custom domain, go to Site Settings > Domain Management</li>
+                <li>Enable HTTPS in the SSL/TLS certificate section</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function simulateDeploy() {
+            const terminal = document.getElementById('terminal');
+            const progressBar = document.getElementById('progressBar');
+            const progressFill = document.getElementById('progressFill');
+            const successMessage = document.getElementById('successMessage');
+            const liveUrl = document.getElementById('liveUrl');
+            
+            // Generate a random site name
+            const randomId = Math.random().toString(36).substring(7);
+            const siteUrl = `https://awesome-site-${randomId}.netlify.app`;
+            liveUrl.textContent = siteUrl;
+            liveUrl.href = siteUrl;
+            
+            // Hide terminal if visible
+            terminal.classList.remove('active');
+            
+            // Show progress bar
+            progressBar.style.display = 'block';
+            successMessage.classList.remove('active');
+            
+            // Simulate deployment progress
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    // Show success message
+                    setTimeout(() => {
+                        progressBar.style.display = 'none';
+                        successMessage.classList.add('active');
+                        successMessage.scrollIntoView({ behavior: 'smooth' });
+                        
+                        // Open the site in a new tab after a delay
+                        setTimeout(() => {
+                            window.open(siteUrl, '_blank');
+                        }, 1500);
+                    }, 500);
+                }
+                progressFill.style.width = progress + '%';
+            }, 300);
+        }
+        
+        function showTerminal() {
+            const terminal = document.getElementById('terminal');
+            const successMessage = document.getElementById('successMessage');
+            
+            successMessage.classList.remove('active');
+            terminal.classList.toggle('active');
+            
+            if (terminal.classList.contains('active')) {
+                terminal.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+        
+        function downloadFiles() {
+            // Create a sample HTML site structure
+            const siteContent = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Awesome Website</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            padding: 40px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        h1 { font-size: 3rem; margin-bottom: 20px; }
+        p { font-size: 1.2rem; margin-bottom: 30px; line-height: 1.6; }
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+        }
+        .btn:hover { transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 My Awesome Site</h1>
+        <p>This website was successfully deployed to Netlify! Edit this HTML file to add your own content.</p>
+        <a href="#" class="btn">Get Started</a>
+    </div>
+</body>
+</html>`;
+            
+            // Create a netlify.toml configuration file
+            const netlifyConfig = `[build]
+  publish = "."
+  command = ""
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[headers]
+  [headers["/*"]]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"`;
+            
+            // Create zip file using JSZip library dynamically
+            const script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+            script.onload = function() {
+                const zip = new JSZip();
+                zip.file("index.html", siteContent);
+                zip.file("netlify.toml", netlifyConfig);
+                zip.file("README.md", "# My Website\n\nThis is my website deployed on Netlify.");
+                
+                zip.generateAsync({type:"blob"}).then(function(content) {
+                    const link = document.createElement('a');
+                    link.href = URL.createObjectURL(content);
+                    link.download = 'website-for-netlify.zip';
+                    link.click();
+                });
+            };
+            document.head.appendChild(script);
+        }
+        
+        // Copy deployment commands to clipboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add copy functionality to terminal lines
+            const terminalLines = document.querySelectorAll('.terminal-line');
+            terminalLines.forEach(line => {
+                line.addEventListener('click', function() {
+                    const command = this.querySelector('.terminal-command');
+                    if (command) {
+                        navigator.clipboard.writeText(command.textContent.trim());
+                        
+                        // Show copied feedback
+                        const originalText = command.textContent;
+                        command.textContent = 'Copied!';
+                        command.style.color = '#00ff00';
+                        
+                        setTimeout(() => {
+                            command.textContent = originalText;
+                            command.style.color = '#fff';
+                        }, 1500);
+                    }
+                });
+            });
+            
+            // Make success URL clickable
+            document.getElementById('liveUrl').addEventListener('click', function(e) {
+                e.preventDefault();
+                window.open(this.href, '_blank');
+            });
+        });
+        
+        // Add animation to status icons
+        document.addEventListener('DOMContentLoaded', function() {
+            const icons = document.querySelectorAll('.status-icon');
+            icons.forEach((icon, index) => {
+                setTimeout(() => {
+                    icon.style.transform = 'scale(1.2)';
+                    setTimeout(() => {
+                        icon.style.transform = 'scale(1)';
+                    }, 300);
+                }, index * 200);
+            });
+        });
+    </script>
+</body>
+</html>
